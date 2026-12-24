@@ -1,11 +1,27 @@
 ---
+- name: "Create the folder of the additional configuration"
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d
+    state: directory
+    mode: '0755'
+    owner: root
+    group: root
+  when:
+    - journald_config is defined
+    - journald_config | length > 0
+  tags: [journald_config]
+
+# The second file wins over the ones of the distribution (Debian 13 and Ubuntu 24 set ForwardToSyslog in one of them)
 - name: "Create journald configuration"
   ansible.builtin.template:
     src: journald.conf.j2
-    dest: /etc/systemd/journald.conf
+    dest: "{{ item }}"
     mode: '0644'
     owner: root
     group: root
+  loop:
+    - /etc/systemd/journald.conf
+    - /etc/systemd/journald.conf.d/99-ansible.conf
   when:
     - journald_config is defined
     - journald_config | length > 0
@@ -17,5 +33,19 @@
     path: /var/log/journal
     state: absent
   when: journald_wipe_persistent | bool
+  notify: Restart systemd-journald
+  tags: [journald_wipe]
+
+# Without this folder, the logs stay in memory and are lost at each reboot
+- name: "Create the persistent journal directory again"
+  ansible.builtin.file:
+    path: /var/log/journal
+    state: directory
+    owner: root
+    group: systemd-journal
+    mode: '2755'
+  when:
+    - journald_wipe_persistent | bool
+    - (journald_config | default({}, true)).Storage | default('auto') not in ['volatile', 'none']
   notify: Restart systemd-journald
   tags: [journald_wipe]

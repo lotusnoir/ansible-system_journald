@@ -7,7 +7,7 @@
   tasks:
     - name: Check the configuration
       ansible.builtin.command:
-        argv: [grep, -qE, '^ForwardToSyslog=yes', /etc/systemd/journald.conf]
+        argv: [grep, -qE, '^ForwardToSyslog=yes', /etc/systemd/journald.conf, /etc/systemd/journald.conf.d/99-ansible.conf]
       changed_when: false
 
     - name: Check journald is running

@@ -39,8 +39,8 @@ See [variables](/defaults/main.yml) for the full list with raw defaults.
 
 | Variable | Default | Description |
 |----------|---------|--------------|
-| `journald_config` | `{}` | Dict of journald.conf directives (e.g. {Storage: persistent, SystemMaxUse: 500M, Compress: 'yes'}), rendered verbatim under [Journal]. Left empty (default), the role does not touch /etc/systemd/journald.conf at all — no template is deployed, systemd keeps its own built-in defaults. |
-| `journald_wipe_persistent` | `false` | Delete /var/log/journal entirely (switching back to volatile/in-memory logging until journald is restarted, or permanently if Storage=volatile is also set). Destructive and irreversible — no backup is taken. |
+| `journald_config` | `{}` | Dict of journald.conf directives (e.g. {Storage: persistent, SystemMaxUse: 500M, Compress: 'yes'}), rendered verbatim under [Journal]. Also written in /etc/systemd/journald.conf.d/99-ansible.conf, which wins over the files of the distribution. Left empty (default), the role does not touch /etc/systemd/journald.conf at all — no template is deployed, systemd keeps its own built-in defaults. |
+| `journald_wipe_persistent` | `false` | Delete the content of /var/log/journal. The empty directory is created again, unless Storage is volatile or none: without it, the logs would stay in memory. Destructive and irreversible — no backup is taken. |
 
 No internal-only variables — vars/main.yml does not exist in this role.
 
@@ -60,6 +60,7 @@ No internal-only variables — vars/main.yml does not exist in this role.
 ## Generated files layout
 
 ```text
+/etc/systemd/journald.conf.d/99-ansible.conf (same content, only if journald_config is non-empty)
 /etc/systemd/journald.conf             (only if journald_config is non-empty)
 /var/cache/ansible/<role_name>          (success run flag, Debian/RedHat only, when success_run_flag is true)
 
