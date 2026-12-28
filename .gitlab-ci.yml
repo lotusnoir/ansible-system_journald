@@ -145,7 +145,7 @@ changelog:
     - cd ansible-system_journald
 
     # 2️⃣ Merge local GitLab changes as working tree diff (no commits)
-    - rsync -av --exclude .git --exclude .cache --exclude .ansible --exclude ansible-system_journald "${CI_PROJECT_DIR}/" ./
+    - rsync -av --delete --exclude .git --exclude .cache --exclude .ansible --exclude /CHANGELOG.md --exclude ansible-system_journald "${CI_PROJECT_DIR}/" ./
 
     # 3️⃣ Skip changelog if last commit is already a changelog
     - LAST_MSG="$(git log -1 --pretty=%B || echo '')"
