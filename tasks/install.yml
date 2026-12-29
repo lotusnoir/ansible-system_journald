@@ -40,8 +40,8 @@
   ansible.builtin.systemd_service:
     name: systemd-journald-audit.socket
     masked: "{{ not (journald_audit | bool) }}"
-    state: "{{ 'started' if journald_audit | bool else 'stopped' }}"
-  # Without audit in the kernel (containers), the socket never starts
+    # systemd refuses to start it while journald runs: the restart of journald does it, on the systems which use it
+    state: "{{ omit if journald_audit | bool else 'stopped' }}"
   when: not (journald_audit | bool) or __journald_audit_socket.status.LoadState == 'masked'
   notify: Restart systemd-journald
   tags: [journald_audit]
