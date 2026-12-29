@@ -1,4 +1,10 @@
 ---
+- name: "Get the state of the audit socket"
+  ansible.builtin.systemd_service:
+    name: systemd-journald-audit.socket
+  register: __journald_audit_socket
+  tags: [journald_audit]
+
 - name: "Create the folder of the additional configuration"
   ansible.builtin.file:
     path: /etc/systemd/journald.conf.d
@@ -27,6 +33,18 @@
     - journald_config | length > 0
   notify: Restart systemd-journald
   tags: [journald_config]
+
+# Not with "Audit=no" in journald.conf: it turns off the audit of the kernel, so auditd too. journald keeps the socket open
+# until its restart
+- name: "Manage the copy of the audit messages in the journal"
+  ansible.builtin.systemd_service:
+    name: systemd-journald-audit.socket
+    masked: "{{ not (journald_audit | bool) }}"
+    state: "{{ 'started' if journald_audit | bool else 'stopped' }}"
+  # Without audit in the kernel (containers), the socket never starts
+  when: not (journald_audit | bool) or __journald_audit_socket.status.LoadState == 'masked'
+  notify: Restart systemd-journald
+  tags: [journald_audit]
 
 - name: "Wipe persistent journal directory"
   ansible.builtin.file:

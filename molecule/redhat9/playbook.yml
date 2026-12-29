@@ -19,3 +19,4 @@
       vars:
         journald_config:
           ForwardToSyslog: 'yes'
+        journald_audit: false

@@ -31,3 +31,7 @@ journald_config: {}
 # LineMax=48K
 # ReadKMsg=yes
 journald_wipe_persistent: false
+
+# false: the audit messages of the kernel are no longer copied in the journal. auditd still writes them in /var/log/audit.
+# With many audit rules, they fill the journal and push the other logs out of it
+journald_audit: true

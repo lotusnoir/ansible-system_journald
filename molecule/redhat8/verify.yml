@@ -15,3 +15,9 @@
         name: systemd-journald
       register: __check
       failed_when: __check.status.ActiveState != 'active'
+
+    - name: Check the audit socket is masked and stopped
+      ansible.builtin.systemd_service:
+        name: systemd-journald-audit.socket
+      register: __check
+      failed_when: __check.status.LoadState != 'masked' or __check.status.ActiveState == 'active'
